@@ -1,5 +1,8 @@
 # AI Modeling Studio (AI-Workflow-Free)
 
+This is a __complete DIY 3D figure generation studio__ — you point it at a picture of a dragon/character/toy, and it automatically generates a clean, textured, 3D-printable model with optional articulation (joints for poseability). It runs entirely on your local machine using AI models (Hunyuan3D, ComfyUI, Blender) and requires human approval at two checkpoints along the way.
+
+
 Windows image-to-3D-print workflow: reference pictures -> background removal -> Hunyuan3D-2 multi-view mesh (ComfyUI) -> geometry check -> color transfer (Blender) -> Bambu Studio color 3MF.
 
 Current version: **0.018 (build 2026-10-30-1)** - new PC: `AI-Modeling-Studio-0.018-Setup.exe`; existing 0.017 build 2026-10-30-3 install: `updates/0.018/Install-Update-0.018-Nozzle-And-Auto-Review.bat`
