@@ -1,14 +1,12 @@
 # AI Modeling Studio (AI-Workflow-Free)
 
-This is a __complete DIY 3D figure generation studio__ — you point it at a picture of a dragon/character/toy, and it automatically generates a clean, textured, 3D-printable model with optional articulation (joints for poseability). It runs entirely on your local machine using AI models (Hunyuan3D, ComfyUI, Blender) and requires human approval at two checkpoints along the way.
+This is a complete DIY 3D figure generation studio — you point it at a picture of a dragon/character/toy, and it automatically generates a clean, colour, 3D-printable model with optional articulation (joints for poseability). It runs entirely on your local machine using AI models (Hunyuan3D, ComfyUI, Blender). The model and colour reviews approve themselves when every check passes; tick **Advanced mesh and paint** to approve each step yourself.
 
+Windows image-to-3D-print workflow: reference pictures -> background removal -> Hunyuan3D-2 multi-view mesh (ComfyUI) -> geometry check -> joints (optional) -> AI paint colours -> Bambu Studio colour 3MF.
 
-Windows image-to-3D-print workflow: reference pictures -> background removal -> Hunyuan3D-2 multi-view mesh (ComfyUI) -> geometry check -> color transfer (Blender) -> Bambu Studio color 3MF.
-
-Current version: **0.018 (build 2026-10-30-1)** - new PC: `AI-Modeling-Studio-0.018-Setup.exe`; existing 0.017 build 2026-10-30-3 install: `updates/0.018/Install-Update-0.018-Nozzle-And-Auto-Review.bat`
+Current version: **0.021 (setup build 2026-12-07-2)** - new PC, repair or upgrade: `AI-Modeling-Studio-0.021-Setup.exe`
 
 ## Requirements (pinned)
-
 
 | Part | Version |
 |---|---|
@@ -19,35 +17,41 @@ Current version: **0.018 (build 2026-10-30-1)** - new PC: `AI-Modeling-Studio-0.
 | Models | Hunyuan3D-2 MV + single view, BiRefNet |
 | AI paint runtime | uv 0.12.24, Python 3.12.15, torch 2.6.0+cu126, Hunyuan3D-2 paint (~19 GB) |
 | Video reader | ffmpeg 7.1 |
-| Optional | llama.cpp b11768 + Qwen2.5-VL-7B / Qwen2.5-Coder-14B, Bambu Studio, AnythingLLM skill |
+| Optional | llama.cpp b11768 + Qwen2.5-VL-7B vision model (two GGUF files), Bambu Studio |
+
+Smart install keeps a working Python 3.15.x, Blender 5.2.x, ComfyUI and llama.cpp that are already on the PC; Full install installs the pinned versions.
 
 ## Repo layout
 | Folder | Contents | Installed to |
 |---|---|---|
-| `studio/` | the program (launcher, UI, pipeline, tests, `bambu_template.3mf`, `anythingllm-skill/`) | `C:\AI-Workflow-Auto` |
+| `studio/` | the program (launcher, UI, pipeline, tests, Bambu templates). Files listed in `installer/payload_manifest.json` are the current program; other files in this folder are retired ones kept for history | `C:\AI-Workflow-Auto` |
 | `comfyui/custom_nodes/ai_workflow_portal/` | ComfyUI node used by the workflows | `<ComfyUI>\custom_nodes` |
-| `installer/` | `setup.nsi`, `engine.ps1`, `payload_manifest.json`, `defaults/` (settings templates for a new PC), `Build-Installer.bat` | - |
-| `updates/<version>/` | single-file update .bat for an existing install, plus its source script | - |
-| `tools/` | `Collect-Installer-Info.bat` (read-only system report with Copy all), `Collect-Nozzle-Info.bat` / `Collect-Nozzle-Profiles-2.bat` (Bambu profiles), `nozzle-templates/` (rebuilds the 0.4 templates) | - |
-| `docs/` | diagnoses and design notes per version | - |
+| `installer/` | `setup.nsi`, `payload_files.nsh` (the packed file list), `engine.ps1`, `payload_manifest.json`, `defaults/` (settings for a new PC), `Build-Installer.bat` | - |
+| `updates/<version>/` | single-file update .bat files for an existing install | - |
+| `tools/` | read-only collectors and the nozzle-template builder | - |
+| `docs/` | project documents (state, source map, workflow map, standards, test matrix, known issues, release manifest) | - |
 | `old/` | earlier material (kept as is) | - |
 
 Not in the repo: jobs, source images, logs, backups, model files, access tokens (see `.gitignore`).
 
 ## Install
-- New PC, repair or upgrade: run `AI-Modeling-Studio-0.018-Setup.exe`. Smart = install only what is missing; Full = reinstall everything (jobs, models and settings kept). Tick "Check only" first to see what it would do.
-- Existing install: run the update .bats for the next version in `updates/` in order (0.017: r2 -> b2 -> b3, needs 0.016 b5; 0.018 needs 0.017 build 2026-10-30-3). Each checks the installed version first, backs up, self-tests and rolls back on failure.
-- Older Setup .exe files in the repo root (0.010) are kept for history; use the newest one.
+- New PC, repair or upgrade: run `AI-Modeling-Studio-0.021-Setup.exe`. Smart = install only what is missing or broken; Full = reinstall everything (jobs, models and settings kept). Tick "Check only" first to see what it would do.
+- A new PC gets ComfyUI and llama.cpp inside the studio folder (`C:\AI-Workflow-Auto\ComfyUI_windows_portable`, `C:\AI-Workflow-Auto\llama`); an existing install keeps its own paths.
+- Downloads (internet needed on a new PC): Python, Blender, ComfyUI, the Hunyuan3D / BiRefNet models (~10 GB), the AI paint runtime (~19 GB), ffmpeg, and optionally llama.cpp + the vision model (~5.5 GB) and Bambu Studio. Every model file is SHA-256 checked.
+- Older Setup .exe files in the repo root are kept for history; use the newest one.
 
 ## Build the installer
-Install NSIS 3.x, then double-click `installer\Build-Installer.bat`. Output: `dist\AI-Modeling-Studio-0.018-Setup.exe`.
+Install NSIS 3.x, then double-click `installer\Build-Installer.bat`. Output: `dist\AI-Modeling-Studio-0.021-Setup.exe`.
 
 ## Notes
 - `.gitattributes` turns off line-ending conversion: installers check file SHA-256 hashes (e.g. `WORKER_SHA256` in `hunyuan_color_bridge.py`), so files must stay byte-identical.
-- `studio/` matches the installed copy on GAMING-2026 as of 2026-10-30 (0.018 build 2026-10-30-1) (hashes in `installer/payload_manifest.json`).
+- `studio/` matches the installed copy on GAMING-2026 as of 2026-12-07 (0.020 Part 13b.6 = release 0.021); hashes in `installer/payload_manifest.json`.
 
-## Using the studio (0.018)
-- Upload form: **Nozzle** 0.4 / 0.6 mm (both H2C nozzles; 0.4 = `bambu_template*_04.3mf`, 0.20mm High Quality, finer colour detail).
-- Reviews run by themselves: the model review and the colour review approve automatically when every check passes and stop with the
-  reasons under the state guide when something fails. Tick **Advanced mesh and paint** (under Prepare image) to review a job yourself.
-  `config.json`: `"auto_approve_model": false` / `"auto_approve_color": false` switch the automatic reviews off for all jobs.
+## Using the studio (0.021)
+- **Image to 3D:** upload pictures (or a sheet / turntable video), approve the model, optionally add joints, then the colour stage.
+- **Colours:** AI paint makes `model-bambu-aipaint.3mf` with 4-9 filaments. After the export, **Re-colour** changes the count without painting again.
+  - **Has props included:** a prop (for example a pinwheel) is found in the pictures; the creature gets its colours automatically and the rest go to the prop. **Creature colours** (Auto / 2-9) overrides the creature's count.
+  - **Lower legs:** From the drawing / Light brown.
+  - Markings use one brown, spots are cleaned, hooves are brown, and the eyes come from your picture on both sides of the face (white, round pupil).
+- **Nozzle** 0.4 / 0.6 mm (both H2C nozzles). Reviews approve themselves when every check passes; tick **Advanced mesh and paint** to review a job yourself.
+- Open the 3MF in Bambu Studio and check the colours before printing.
